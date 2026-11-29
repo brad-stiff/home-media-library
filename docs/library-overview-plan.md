@@ -1,6 +1,6 @@
 # Books & movies overview — work plan
 
-Status: **planned** (no implementation yet). Decisions below are locked from product discussion; open items are called out at the end.
+Status: **shipped**.
 
 ## Goal
 
@@ -34,7 +34,7 @@ MTG’s overview works because **sets** are real collection units (completion, d
 3. Overview is a scrollable grid/list of **bucket tiles** (genre or author) with a count.
 4. Tap a tile → that bucket’s titles (current `MovieResults` / `BookResults`, filtered).
 5. An **All movies** / **All books** control (like MTG **All cards**) opens the ungrouped library.
-6. Search on overview filters **bucket names** (and optionally jumps into titles — see open items). Search on a bucket or **All** keeps today’s title search.
+6. Search on overview filters **bucket names**; Enter with a non-empty query jumps to **All** and keeps the query (same as MTG). Search on a bucket or **All** keeps today’s title search.
 7. Leaving the tab resets to overview (same habit as MTG collection when switching away).
 
 ### Movies
@@ -49,36 +49,36 @@ MTG’s overview works because **sets** are real collection units (completion, d
 - Drill-in shows books that list that author.
 - Same list chrome and filters as today once inside an author or **All**.
 
-## Technical approach (when implementing)
+## Technical approach
 
 Reuse the MTG collection screen machine rather than inventing a second navigation model:
 
-1. **Screen state** on `app/(app)/index.tsx` — per catalog tab, something like `overview | bucket | all`, plus `activeBucketKey` (genre name or normalized author string). Reset when leaving the tab.
-2. **Pure helpers** (unit-tested), e.g. `lib/catalogOverview.ts`:
+1. **Screen state** on `app/(app)/index.tsx` — per catalog tab, `overview | bucket | all`, plus `activeBucketKey` (genre name or normalized author string). Reset when leaving the tab.
+2. **Pure helpers** (unit-tested) in `lib/catalogOverview.ts`:
    - Summarize genres from movies / authors from books.
-   - Normalize author strings for grouping (trim; decide case-folding).
+   - Normalize author strings for grouping (trim + case-fold; first-seen spelling as label).
    - Count titles per bucket with multi-membership.
    - Filter summaries by overview search query.
-3. **UI** — overview components parallel to `MtgCollectionOverview` (totals + tile grid + open-all). Keep `MovieResults` / `BookResults` for bucket and all screens.
+3. **UI** — `CatalogOverview` parallel to `MtgCollectionOverview` (totals + tile grid + open-all). Keep `MovieResults` / `BookResults` for bucket and all screens.
 4. **Data** — no schema change; use existing `movies.genres` and `books.authors`.
-5. **Prefs** — keep layout/sort/availability on the drilled lists; overview itself does not need a new sort pref for v1 unless we later want “sort buckets by count.”
+5. **Prefs** — keep layout/sort/availability on the drilled lists; overview itself does not need a new sort pref for v1.
 
 Out of scope for the first cut: year/decade overview tiles, format chips as primary buckets, cross-tab “recently added” hubs, changing TMDb/Open Library ingest.
 
-## Implementation checklist (later)
+## Implementation checklist
 
-- [ ] `catalogOverview` helpers + unit tests (genre/author summarize, multi-membership, Unknown, search filter)
-- [ ] Movies tab: overview / genre / all screen state + header back
-- [ ] Books tab: overview / author / all screen state + header back
-- [ ] Overview UI (totals, tiles, All escape hatch)
-- [ ] Wire search placeholders and filters so overview vs bucket vs all behave clearly
-- [ ] Reset to overview when switching away from the tab
-- [ ] README Planned entry stays until shipped, then move to Features
+- [x] `catalogOverview` helpers + unit tests (genre/author summarize, multi-membership, Unknown, search filter)
+- [x] Movies tab: overview / genre / all screen state + header back
+- [x] Books tab: overview / author / all screen state + header back
+- [x] Overview UI (totals, tiles, All escape hatch)
+- [x] Wire search placeholders and filters so overview vs bucket vs all behave clearly
+- [x] Reset to overview when switching away from the tab
+- [x] README Planned entry moved to Features
 
-## Open when coding starts
+## Resolved when coding
 
-- Overview search: filter tiles only, or also surface matching titles (MTG overview today searches sets; card hits are a separate path).
-- Bucket tile order: alphabetical vs most titles first.
-- Whether overview totals respect the lending **availability** filter or always show full-library counts.
-- Author normalization edge cases (identical names with different punctuation; multi-author credit order).
-- How dense the Unknown bucket is allowed to get before we nudge refresh-from-catalog on detail screens.
+- Overview search: filter tiles live; Enter with text → All movies/books keeping the query (MTG parity).
+- Bucket tile order: alphabetical by label.
+- Overview totals and tile counts always use the full library; availability applies only on bucket and All screens.
+- Author normalization: trim + case-fold only; display the first-seen spelling.
+- Dense Unknown bucket: no refresh nudge in v1.

@@ -89,11 +89,11 @@ Alcove's email and password are the household account inside the app. They are s
 - Movies from TMDb, with Blu-ray, 4K, and digital flags, plus barcode lookup. Books from Open Library, by ISBN scan or title search. One row per title.
 - MTG collection from Scryfall, with quantity and a separate row for foil. Add via **Scan** (on-device OCR; needs a development build) or **Search**. Decks are Commander or Standard. You can edit the list, see legality warnings, import from Archidekt, start from an empty deck, or add a released Commander precon. The precon adds its cards to the collection, and can also be saved as a deck.
 - Checkout for physical movies and books. Borrowers are household contacts, not typed names. Loans can be returned or cancelled, and both stay in history. An admin can hide checkout for the whole household.
+- Movies and books open on an overview of genres or authors, then drill into a bucket or All (same pattern as the MTG collection). See [`docs/library-overview-plan.md`](./docs/library-overview-plan.md).
 - Settings: display name, light or dark appearance, which library tabs the household and you see, library layout, export, password, email, and account deletion.
 
 ## Planned
 
-- Books & movies overview screens (author buckets for books, genre buckets for movies; same overview → drill-in → all pattern as MTG). See [`docs/library-overview-plan.md`](./docs/library-overview-plan.md). Not built yet.
 - Games tab for video games (overview by platform tiles with console mark + count; board games deferred as a later mode on the same tab). See [`docs/games-plan.md`](./docs/games-plan.md). Not built yet.
 - Gift check: shareable link so a buyer can look up one title without browsing the library; answers include movie formats and MTG qty/foil. See [`docs/gift-check-plan.md`](./docs/gift-check-plan.md). Not built yet.
 

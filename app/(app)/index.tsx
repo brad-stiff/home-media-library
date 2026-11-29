@@ -4,6 +4,7 @@ import { ActivityIndicator, Alert, ColorValue, Platform, Pressable, StyleSheet, 
 
 import { AlcoveWordmark } from '../../components/AlcoveMark';
 import { ApiCredit } from '../../components/ApiCredit';
+import { CatalogOverview } from '../../components/CatalogOverview';
 import { EmptyState } from '../../components/EmptyState';
 import { HeaderBackButton } from '../../components/HeaderBackButton';
 import { HeaderMenu, useAppMenu } from '../../components/HeaderMenu';
@@ -16,6 +17,13 @@ import { MtgDeckResults } from '../../components/library/MtgDeckResults';
 import { SearchInput } from '../../components/SearchInput';
 import { SegmentedControl } from '../../components/SegmentedControl';
 import { Book, searchBooksInLibrary } from '../../lib/books';
+import {
+  bookHasAuthor,
+  filterBucketSummaries,
+  movieInGenre,
+  summarizeBookAuthors,
+  summarizeMovieGenres,
+} from '../../lib/catalogOverview';
 import { Checkout, getActiveCheckoutsByItemIds } from '../../lib/checkouts';
 import { useAuth } from '../../lib/auth';
 import { errorMessage } from '../../lib/household';
@@ -56,6 +64,7 @@ import { Movie } from '../../lib/types';
 
 type MtgMode = 'collection' | 'decks';
 type CollectionScreen = 'overview' | 'set' | 'all';
+type CatalogScreen = 'overview' | 'bucket' | 'all';
 
 const MTG_MODES: { id: MtgMode; label: string }[] = [
   { id: 'collection', label: 'Collection' },
@@ -72,8 +81,17 @@ const DENSITIES: { id: LibraryDensity; label: string }[] = [
   { id: 'compact', label: 'Compact' },
 ];
 
-function searchPlaceholder(tab: DockType, mode: MtgMode, collectionScreen: CollectionScreen): string {
+function searchPlaceholder(
+  tab: DockType,
+  mode: MtgMode,
+  collectionScreen: CollectionScreen,
+  catalogScreen: CatalogScreen,
+): string {
+  if (tab === 'movies' && catalogScreen === 'overview') return 'Search genres or movies';
+  if (tab === 'movies' && catalogScreen === 'bucket') return 'Search this genre';
   if (tab === 'movies') return 'Search movies';
+  if (tab === 'books' && catalogScreen === 'overview') return 'Search authors or books';
+  if (tab === 'books' && catalogScreen === 'bucket') return 'Search this author';
   if (tab === 'books') return 'Search books';
   if (tab === 'mtg' && mode === 'decks') return 'Search decks';
   if (tab === 'mtg' && collectionScreen === 'overview') return 'Search sets or cards';
@@ -102,6 +120,10 @@ export default function LibraryScreen() {
   const [tab, setTab] = useState<DockType | null>(null);
   const [mtgMode, setMtgMode] = useState<MtgMode>('collection');
   const [collectionScreen, setCollectionScreen] = useState<CollectionScreen>('overview');
+  const [moviesScreen, setMoviesScreen] = useState<CatalogScreen>('overview');
+  const [moviesBucketKey, setMoviesBucketKey] = useState<string | null>(null);
+  const [booksScreen, setBooksScreen] = useState<CatalogScreen>('overview');
+  const [booksBucketKey, setBooksBucketKey] = useState<string | null>(null);
   const [colorFilter, setColorFilter] = useState<ManaColor | null>(null);
   const [activeSetCode, setActiveSetCode] = useState<string | null>(null);
   const [setCatalog, setSetCatalog] = useState<Map<string, SetCatalogEntry>>(new Map());
@@ -226,7 +248,11 @@ export default function LibraryScreen() {
     }
   }, [household, user?.id]);
 
-  const serverQuery = tab === 'mtg' && mtgMode === 'collection' ? '' : query;
+  const catalogScreen = tab === 'books' ? booksScreen : moviesScreen;
+  const onCatalogOverview =
+    (tab === 'movies' && moviesScreen === 'overview') || (tab === 'books' && booksScreen === 'overview');
+  const serverQuery =
+    (tab === 'mtg' && mtgMode === 'collection') || onCatalogOverview ? '' : query;
 
   useFocusEffect(
     useCallback(() => {
@@ -350,14 +376,45 @@ export default function LibraryScreen() {
     () => (collectionScreen === 'overview' ? filterSetSummaries(setSummaries, query) : setSummaries),
     [collectionScreen, setSummaries, query],
   );
+  const movieGenreSummaries = useMemo(() => summarizeMovieGenres(movies), [movies]);
+  const bookAuthorSummaries = useMemo(() => summarizeBookAuthors(books), [books]);
+  const visibleMovieGenres = useMemo(
+    () => (moviesScreen === 'overview' ? filterBucketSummaries(movieGenreSummaries, query) : movieGenreSummaries),
+    [moviesScreen, movieGenreSummaries, query],
+  );
+  const visibleBookAuthors = useMemo(
+    () => (booksScreen === 'overview' ? filterBucketSummaries(bookAuthorSummaries, query) : bookAuthorSummaries),
+    [booksScreen, bookAuthorSummaries, query],
+  );
   const activeSetName = setSummaries.find((set) => set.code === activeSetCode)?.name ?? 'Set';
+  const activeMovieBucketLabel =
+    movieGenreSummaries.find((bucket) => bucket.key === moviesBucketKey)?.label ?? 'Genre';
+  const activeBookBucketLabel =
+    bookAuthorSummaries.find((bucket) => bucket.key === booksBucketKey)?.label ?? 'Author';
   const showCollectionBack = tab === 'mtg' && mtgMode === 'collection' && collectionScreen !== 'overview';
-  const collectionTitle =
+  const showCatalogBack =
+    (tab === 'movies' && moviesScreen !== 'overview') || (tab === 'books' && booksScreen !== 'overview');
+  const showDrillBack = showCollectionBack || showCatalogBack;
+  const headerTitle =
     tab === 'mtg' && mtgMode === 'collection' && collectionScreen === 'set'
       ? activeSetName
       : tab === 'mtg' && mtgMode === 'collection' && collectionScreen === 'all'
         ? 'All cards'
-        : 'Alcove';
+        : tab === 'movies' && moviesScreen === 'bucket'
+          ? activeMovieBucketLabel
+          : tab === 'movies' && moviesScreen === 'all'
+            ? 'All movies'
+            : tab === 'books' && booksScreen === 'bucket'
+              ? activeBookBucketLabel
+              : tab === 'books' && booksScreen === 'all'
+                ? 'All books'
+                : 'Alcove';
+  const backAccessibilityLabel =
+    tab === 'movies'
+      ? 'Back to movies overview'
+      : tab === 'books'
+        ? 'Back to books overview'
+        : 'Back to collection overview';
 
   const leaveCollectionDrill = useCallback(() => {
     setCollectionScreen('overview');
@@ -365,6 +422,23 @@ export default function LibraryScreen() {
     setColorFilter(null);
     setQueries((prev) => ({ ...prev, 'mtg-collection': '' }));
   }, []);
+
+  const leaveCatalogDrill = useCallback(() => {
+    if (tab === 'books') {
+      setBooksScreen('overview');
+      setBooksBucketKey(null);
+      setQueries((prev) => ({ ...prev, books: '' }));
+      return;
+    }
+    setMoviesScreen('overview');
+    setMoviesBucketKey(null);
+    setQueries((prev) => ({ ...prev, movies: '' }));
+  }, [tab]);
+
+  const leaveDrill = useCallback(() => {
+    if (tab === 'mtg') leaveCollectionDrill();
+    else leaveCatalogDrill();
+  }, [tab, leaveCollectionDrill, leaveCatalogDrill]);
 
   const exportCards = useCallback(() => {
     if (exportingCardsRef.current) return;
@@ -401,6 +475,30 @@ export default function LibraryScreen() {
     setQueries((prev) => ({ ...prev, 'mtg-collection': '' }));
   }, []);
 
+  const openMovieBucket = useCallback((key: string) => {
+    setMoviesBucketKey(key);
+    setMoviesScreen('bucket');
+    setQueries((prev) => ({ ...prev, movies: '' }));
+  }, []);
+
+  const openAllMovies = useCallback(() => {
+    setMoviesBucketKey(null);
+    setMoviesScreen('all');
+    setQueries((prev) => ({ ...prev, movies: '' }));
+  }, []);
+
+  const openBookBucket = useCallback((key: string) => {
+    setBooksBucketKey(key);
+    setBooksScreen('bucket');
+    setQueries((prev) => ({ ...prev, books: '' }));
+  }, []);
+
+  const openAllBooks = useCallback(() => {
+    setBooksBucketKey(null);
+    setBooksScreen('all');
+    setQueries((prev) => ({ ...prev, books: '' }));
+  }, []);
+
   const selectColor = useCallback((color: ManaColor) => {
     setColorFilter((current) => (current === color ? null : color));
     if (collectionScreen !== 'all') {
@@ -412,31 +510,43 @@ export default function LibraryScreen() {
 
   useLayoutEffect(() => {
     navigation.setOptions({
-      title: collectionTitle,
+      title: headerTitle,
       headerTitle:
-        collectionTitle === 'Alcove'
+        headerTitle === 'Alcove'
           ? () => <AlcoveWordmark color={colors.text} />
-          : collectionTitle,
-      headerLeft: showCollectionBack
+          : headerTitle,
+      headerLeft: showDrillBack
         ? ({ tintColor }: { tintColor?: ColorValue }) => (
             <HeaderBackButton
               color={tintColor ?? colors.text}
-              onPress={leaveCollectionDrill}
-              accessibilityLabel="Back to collection overview"
+              onPress={leaveDrill}
+              accessibilityLabel={backAccessibilityLabel}
             />
           )
         : () => null,
       headerRight: () => <HeaderMenu groups={menu} />,
     });
-  }, [navigation, menu, collectionTitle, showCollectionBack, leaveCollectionDrill, colors.text]);
+  }, [navigation, menu, headerTitle, showDrillBack, leaveDrill, backAccessibilityLabel, colors.text]);
 
   const selectTab = (next: DockType) => {
     if (!loadedScopes.current.has(scopeKey(next, mtgMode))) setLoading(true);
     setTab(next);
     setFiltersOpen(false);
-    if (next !== 'mtg') {
+    if (tab === 'mtg' && next !== 'mtg') {
       setCollectionScreen('overview');
       setActiveSetCode(null);
+      setColorFilter(null);
+      setQueries((prev) => ({ ...prev, 'mtg-collection': '' }));
+    }
+    if (tab === 'movies' && next !== 'movies') {
+      setMoviesScreen('overview');
+      setMoviesBucketKey(null);
+      setQueries((prev) => ({ ...prev, movies: '' }));
+    }
+    if (tab === 'books' && next !== 'books') {
+      setBooksScreen('overview');
+      setBooksBucketKey(null);
+      setQueries((prev) => ({ ...prev, books: '' }));
     }
     if (profile.libraryView.lastTab !== next) {
       void persist({ ...profile.libraryView, lastTab: next });
@@ -444,10 +554,15 @@ export default function LibraryScreen() {
   };
 
   const filteredMovies = useMemo(() => {
+    if (moviesScreen === 'overview') return [];
+    const inBucket =
+      moviesScreen === 'bucket' && moviesBucketKey
+        ? movies.filter((movie) => movieInGenre(movie, moviesBucketKey))
+        : movies;
     const matched =
       movieAvailability === 'all'
-        ? movies
-        : movies.filter((movie) =>
+        ? inBucket
+        : inBucket.filter((movie) =>
             movieAvailability === 'out' ? checkouts.has(movie.id) : !checkouts.has(movie.id),
           );
     return sortCatalog(matched, profile.libraryView.movies.sort, {
@@ -455,19 +570,24 @@ export default function LibraryScreen() {
       year: (movie) => movie.year,
       addedAt: (movie) => movie.addedAt,
     });
-  }, [movies, checkouts, movieAvailability, profile.libraryView.movies.sort]);
+  }, [movies, checkouts, movieAvailability, profile.libraryView.movies.sort, moviesScreen, moviesBucketKey]);
 
   const filteredBooks = useMemo(() => {
+    if (booksScreen === 'overview') return [];
+    const inBucket =
+      booksScreen === 'bucket' && booksBucketKey
+        ? books.filter((book) => bookHasAuthor(book, booksBucketKey))
+        : books;
     const matched =
       bookAvailability === 'all'
-        ? books
-        : books.filter((book) => (bookAvailability === 'out' ? checkouts.has(book.id) : !checkouts.has(book.id)));
+        ? inBucket
+        : inBucket.filter((book) => (bookAvailability === 'out' ? checkouts.has(book.id) : !checkouts.has(book.id)));
     return sortCatalog(matched, profile.libraryView.books.sort, {
       title: (book) => book.title,
       year: (book) => book.year,
       addedAt: (book) => book.addedAt,
     });
-  }, [books, checkouts, bookAvailability, profile.libraryView.books.sort]);
+  }, [books, checkouts, bookAvailability, profile.libraryView.books.sort, booksScreen, booksBucketKey]);
 
   const checklistEntries = useMemo(() => {
     const matched = mtgCards.filter((card) => {
@@ -581,14 +701,15 @@ export default function LibraryScreen() {
           ? (['scryfall', 'archidekt'] as const)
           : (['scryfall'] as const);
 
-  const placeholder = searchPlaceholder(tab, mtgMode, collectionScreen);
-  const onCollectionOverview = tab === 'mtg' && mtgMode === 'collection' && collectionScreen === 'overview';
+  const placeholder = searchPlaceholder(tab, mtgMode, collectionScreen, catalogScreen);
+  const onMtgOverview = tab === 'mtg' && mtgMode === 'collection' && collectionScreen === 'overview';
+  const onOverview = onMtgOverview || onCatalogOverview;
   const onSetScreen = tab === 'mtg' && mtgMode === 'collection' && collectionScreen === 'set';
   const showLayout = tab !== 'mtg' || mtgMode === 'collection';
   const browsingEmpty = query.trim().length === 0 && (tab === 'mtg' || availability === 'all');
   const onDecks = tab === 'mtg' && mtgMode === 'decks';
   const emptyAction =
-    writer && browsingEmpty && !onDecks && actions[0]
+    writer && browsingEmpty && !onDecks && !onCatalogOverview && actions[0]
       ? { label: actions[0].label, onPress: actions[0].onPress }
       : undefined;
   const deckEmptyActions =
@@ -626,9 +747,15 @@ export default function LibraryScreen() {
           placeholder={placeholder}
           onChangeText={(text) => setQueries((prev) => ({ ...prev, [scope]: text }))}
           onSubmitEditing={() => {
-            if (onCollectionOverview && query.trim()) {
+            if (onMtgOverview && query.trim()) {
               setActiveSetCode(null);
               setCollectionScreen('all');
+            } else if (tab === 'movies' && moviesScreen === 'overview' && query.trim()) {
+              setMoviesBucketKey(null);
+              setMoviesScreen('all');
+            } else if (tab === 'books' && booksScreen === 'overview' && query.trim()) {
+              setBooksBucketKey(null);
+              setBooksScreen('all');
             }
           }}
         />
@@ -651,7 +778,7 @@ export default function LibraryScreen() {
         </View>
       ) : null}
 
-      {onCollectionOverview ? null : (
+      {onOverview ? null : (
         <Pressable
           onPress={() => setFiltersOpen((open) => !open)}
           accessibilityRole="button"
@@ -665,7 +792,7 @@ export default function LibraryScreen() {
         </Pressable>
       )}
 
-      {filtersOpen && !onCollectionOverview ? (
+      {filtersOpen && !onOverview ? (
         <View style={styles.filters}>
           {tab !== 'mtg' && lendingOn ? (
             <FilterChoices
@@ -727,11 +854,31 @@ export default function LibraryScreen() {
           <View style={styles.centered}>
             <ActivityIndicator color={colors.accent} />
           </View>
+        ) : tab === 'movies' && moviesScreen === 'overview' ? (
+          <CatalogOverview
+            titleCount={movies.length}
+            bucketCount={movieGenreSummaries.length}
+            titleSingular="movie"
+            titlePlural="movies"
+            bucketSingular="genre"
+            bucketPlural="genres"
+            sectionLabel="Genres"
+            allLabel="All movies"
+            emptyFilterMessage="No matching genres"
+            buckets={visibleMovieGenres}
+            onOpenBucket={openMovieBucket}
+            onOpenAll={openAllMovies}
+            filtering={query.trim().length > 0}
+            bottomPad={listPad}
+            refreshing={refreshing}
+            onRefresh={onRefresh}
+            footer={credit}
+          />
         ) : tab === 'movies' ? (
           <MovieResults
             movies={filteredMovies}
             query={query}
-            filtering={availability !== 'all'}
+            filtering={availability !== 'all' || query.trim().length > 0}
             writer={writer}
             layout={layout}
             compact={compact}
@@ -743,11 +890,31 @@ export default function LibraryScreen() {
             onRefresh={onRefresh}
             footer={credit}
           />
+        ) : tab === 'books' && booksScreen === 'overview' ? (
+          <CatalogOverview
+            titleCount={books.length}
+            bucketCount={bookAuthorSummaries.length}
+            titleSingular="book"
+            titlePlural="books"
+            bucketSingular="author"
+            bucketPlural="authors"
+            sectionLabel="Authors"
+            allLabel="All books"
+            emptyFilterMessage="No matching authors"
+            buckets={visibleBookAuthors}
+            onOpenBucket={openBookBucket}
+            onOpenAll={openAllBooks}
+            filtering={query.trim().length > 0}
+            bottomPad={listPad}
+            refreshing={refreshing}
+            onRefresh={onRefresh}
+            footer={credit}
+          />
         ) : tab === 'books' ? (
           <BookResults
             books={filteredBooks}
             query={query}
-            filtering={availability !== 'all'}
+            filtering={availability !== 'all' || query.trim().length > 0}
             writer={writer}
             layout={layout}
             compact={compact}
