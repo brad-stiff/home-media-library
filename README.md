@@ -35,9 +35,21 @@ npm start
 
 `npm run ios` opens the iOS Simulator. `npm test` runs the unit tests. `npm run typecheck` checks types.
 
+### MTG card scan (development build)
+
+Manual Scryfall search works in Expo Go. **Scan** needs on-device OCR (Apple Vision / Google ML Kit), which is not shipped in Expo Go. After `npm install`, create a native binary once:
+
+```bash
+npx expo run:ios
+# or
+npx expo run:android
+```
+
+That install includes `expo-text-extractor`. Re-run when native dependencies change. Until then, Scan shows a short “needs a native Alcove build” message.
+
 ### Expo Go on an iPhone
 
-This project is Expo SDK 57. Update **Expo Go** from the App Store before scanning. An older app will say the project is incompatible.
+This project is Expo SDK 58. Update **Expo Go** from the App Store before scanning. An older app will say the project is incompatible. Store Expo Go may lag a few weeks after an SDK release; until then use the iOS Simulator or a development build.
 
 On a physical iPhone, Expo Go opens a project from the dev server only when the phone and the computer are signed in to the same Expo account. The simulator does not have this requirement. Android does not have it yet.
 
@@ -75,13 +87,12 @@ Alcove's email and password are the household account inside the app. They are s
 - Roles are admin, member, and viewer. The person who creates the household is an admin. Joining with the code makes you a viewer. Only admins see and regenerate the invite code.
 - Members add and edit. They can delete items they added. Admins can delete any item. Viewers can browse.
 - Movies from TMDb, with Blu-ray, 4K, and digital flags, plus barcode lookup. Books from Open Library, by ISBN scan or title search. One row per title.
-- MTG collection from Scryfall, with quantity and a separate row for foil. Decks are Commander or Standard. You can edit the list, see legality warnings, import from Archidekt, start from an empty deck, or add a released Commander precon. The precon adds its cards to the collection, and can also be saved as a deck.
+- MTG collection from Scryfall, with quantity and a separate row for foil. Add via **Scan** (on-device OCR; needs a development build) or **Search**. Decks are Commander or Standard. You can edit the list, see legality warnings, import from Archidekt, start from an empty deck, or add a released Commander precon. The precon adds its cards to the collection, and can also be saved as a deck.
 - Checkout for physical movies and books. Borrowers are household contacts, not typed names. Loans can be returned or cancelled, and both stay in history. An admin can hide checkout for the whole household.
 - Settings: display name, light or dark appearance, which library tabs the household and you see, library layout, export, password, email, and account deletion.
 
 ## Planned
 
-- MTG camera card scan (on-device OCR, continuous queue, confirm uncertain printings before add). See [`docs/mtg-card-scanner-plan.md`](./docs/mtg-card-scanner-plan.md). Not built yet.
 - Books & movies overview screens (author buckets for books, genre buckets for movies; same overview → drill-in → all pattern as MTG). See [`docs/library-overview-plan.md`](./docs/library-overview-plan.md). Not built yet.
 - Games tab for video games (overview by platform tiles with console mark + count; board games deferred as a later mode on the same tab). See [`docs/games-plan.md`](./docs/games-plan.md). Not built yet.
 - Gift check: shareable link so a buyer can look up one title without browsing the library; answers include movie formats and MTG qty/foil. See [`docs/gift-check-plan.md`](./docs/gift-check-plan.md). Not built yet.
@@ -95,7 +106,7 @@ Alcove's email and password are the household account inside the app. They are s
 
 ## Tech stack
 
-- Expo (React Native) + TypeScript — SDK 57
-- Expo Router + expo-camera (barcode)
+- Expo (React Native) + TypeScript — SDK 58
+- Expo Router + expo-camera (barcode) + expo-text-extractor (MTG card OCR in native builds)
 - Supabase (Auth + Postgres + RLS)
 - TMDb, Open Library, UPCitemdb, Scryfall, Archidekt, MTGJSON

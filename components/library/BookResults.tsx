@@ -75,7 +75,7 @@ export function BookResults({
         refreshControl={refreshControl}
         contentContainerStyle={[styles.grid, listPad]}
         columnWrapperStyle={styles.row}
-        ListFooterComponent={footer ? <View>{footer}</View> : null}
+        ListFooterComponent={footer ? <View>{footer}</View> : undefined}
         renderItem={({ item }) => {
           const loan = lendingOn ? checkouts.get(item.id) : undefined;
           const byline = [item.authors[0], item.year].filter(Boolean).join(' · ');
@@ -115,7 +115,7 @@ export function BookResults({
       keyboardDismissMode="on-drag"
       refreshControl={refreshControl}
       contentContainerStyle={[styles.list, listPad]}
-      ListFooterComponent={footer ? <View>{footer}</View> : null}
+      ListFooterComponent={footer ? <View>{footer}</View> : undefined}
       renderItem={({ item }) => {
         const loan = lendingOn ? checkouts.get(item.id) : undefined;
         return (

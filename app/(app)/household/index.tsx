@@ -10,6 +10,7 @@ import {
   Text,
   TextInput,
   View,
+  type ScrollViewInstance,
 } from 'react-native';
 
 import { ChevronIcon } from '../../../components/icons';
@@ -45,7 +46,7 @@ export default function HouseholdScreen() {
   const [loading, setLoading] = useState(true);
   const [savingName, setSavingName] = useState(false);
   const [rotating, setRotating] = useState(false);
-  const scrollRef = useRef<ScrollView>(null);
+  const scrollRef = useRef<ScrollViewInstance>(null);
   const inviteOffset = useRef(0);
 
   const load = useCallback(async () => {

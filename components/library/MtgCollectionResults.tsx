@@ -538,7 +538,7 @@ export function MtgCollectionResults({
       <View style={styles.colorHeader}>
         <ManaSymbolRow counts={colorCounts} selected={selectedColor} onSelect={onSelectColor} />
       </View>
-    ) : null;
+    ) : undefined;
 
   return (
     <FlatList
@@ -565,7 +565,7 @@ export function MtgCollectionResults({
             : 'No matches. Try another name, or go back to the collection overview.'}
         </Text>
       }
-      ListFooterComponent={footer ? <View>{footer}</View> : null}
+      ListFooterComponent={footer ? <View>{footer}</View> : undefined}
       renderItem={({ item }) => (
         <ChecklistRow
           entry={item}

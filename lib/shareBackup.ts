@@ -15,7 +15,7 @@ export async function shareLibraryBackup(): Promise<boolean> {
   const file = new File(Paths.cache, 'library-backup.json');
   if (file.exists) file.delete();
   file.create();
-  file.write(JSON.stringify(backup, null, 2));
+  await file.write(JSON.stringify(backup, null, 2));
 
   if (Platform.OS === 'ios') {
     const result = await Share.share({

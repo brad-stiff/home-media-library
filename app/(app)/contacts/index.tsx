@@ -139,7 +139,7 @@ export default function ContactsScreen() {
           keyExtractor={(item) => item.id}
           contentContainerStyle={styles.list}
           ListHeaderComponent={
-            writer ? null : (
+            writer ? undefined : (
               <Text style={[styles.hint, { color: colors.textTertiary }]}>
                 Viewers can see contacts. Members and admins can change them.
               </Text>

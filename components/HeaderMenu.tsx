@@ -1,6 +1,16 @@
 import { useRouter } from 'expo-router';
 import { useMemo, useRef, useState } from 'react';
-import { Alert, Modal, Platform, Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import {
+  Alert,
+  Modal,
+  Platform,
+  Pressable,
+  StyleSheet,
+  Text,
+  useWindowDimensions,
+  View,
+  type ViewInstance,
+} from 'react-native';
 
 import { errorMessage } from '../lib/household';
 import { useHousehold } from '../lib/householdContext';
@@ -71,7 +81,7 @@ export function useAppMenu(): HeaderMenuGroup[] {
 export function HeaderMenu({ groups }: { groups: HeaderMenuGroup[] }) {
   const { colors } = useTheme();
   const { width: windowWidth } = useWindowDimensions();
-  const anchorRef = useRef<View>(null);
+  const anchorRef = useRef<ViewInstance>(null);
   const [open, setOpen] = useState(false);
   const [anchor, setAnchor] = useState({ x: 0, y: 0, width: 0, height: 0 });
 

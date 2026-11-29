@@ -290,7 +290,7 @@ export function MtgCollectionOverview({
       }}
       refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.accent} />}
       contentContainerStyle={[styles.list, { paddingBottom: bottomPad }]}
-      ListFooterComponent={footer ? <View>{footer}</View> : null}
+      ListFooterComponent={footer ? <View>{footer}</View> : undefined}
       ListHeaderComponent={
         <View style={styles.header}>
           <View style={styles.totalsRow}>
@@ -343,7 +343,7 @@ export function MtgCollectionOverview({
           <Text style={[typeScale.body, { color: colors.textSecondary, paddingVertical: spacing.md }]}>
             No matching sets
           </Text>
-        ) : null
+        ) : undefined
       }
       renderItem={({ item }) => {
         if (isPad(item)) return <View style={[styles.tile, columnStyle]} />;

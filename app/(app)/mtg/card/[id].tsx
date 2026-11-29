@@ -11,6 +11,7 @@ import {
   Text,
   TextInput,
   View,
+  type TextInputInstance,
 } from 'react-native';
 
 import { ApiCredit } from '../../../../components/ApiCredit';
@@ -334,7 +335,7 @@ function QtyPrompt({
   onSave: () => void;
 }) {
   const { colors } = useTheme();
-  const inputRef = useRef<TextInput>(null);
+  const inputRef = useRef<TextInputInstance>(null);
   const canSave = parseCopyCount(value) != null;
 
   return (

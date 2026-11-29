@@ -10,10 +10,11 @@
     "ios": {
       "supportsTablet": true,
       "infoPlist": {
-        "NSCameraUsageDescription": "Allow Alcove to scan barcodes on discs and books.",
+        "NSCameraUsageDescription": "Allow Alcove to scan barcodes on discs and books, and text on Magic cards.",
         "NSContactsUsageDescription": "Allow Alcove to copy a contact you choose into this household.",
         "NSPhotoLibraryUsageDescription": "Allow Alcove to attach a photo of a card sleeve."
-      }
+      },
+      "bundleIdentifier": "com.bradjstiff.home-media-library"
     },
     "android": {
       "adaptiveIcon": {
@@ -23,7 +24,11 @@
         "monochromeImage": "./assets/android-icon-monochrome.png"
       },
       "predictiveBackGestureEnabled": false,
-      "permissions": ["android.permission.CAMERA"]
+      "permissions": [
+        "android.permission.CAMERA",
+        "android.permission.READ_CONTACTS",
+        "android.permission.WRITE_CONTACTS"
+      ]
     },
     "web": {
       "favicon": "./assets/favicon.png"
@@ -33,7 +38,7 @@
       [
         "expo-camera",
         {
-          "cameraPermission": "Allow Alcove to scan barcodes on discs and books.",
+          "cameraPermission": "Allow Alcove to scan barcodes on discs and books, and text on Magic cards.",
           "barcodeScannerEnabled": true
         }
       ],
@@ -49,7 +54,8 @@
           "photosPermission": "Allow Alcove to attach a photo of a card sleeve.",
           "microphonePermission": false
         }
-      ]
+      ],
+      "expo-font"
     ]
   }
 }

@@ -39,7 +39,7 @@ export async function shareMtgCardsCsv(): Promise<boolean> {
   const file = new File(Paths.cache, FILENAME);
   if (file.exists) file.delete();
   file.create();
-  file.write(csv);
+  await file.write(csv);
 
   if (Platform.OS === 'ios') {
     const result = await Share.share({

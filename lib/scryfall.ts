@@ -176,6 +176,27 @@ export async function getScryfallCard(id: string): Promise<ScryfallCard> {
   return scryfallFetch<ScryfallCard>(`/cards/${id}`);
 }
 
+/** Exact printing by set code + collector number. 404 → null. */
+export async function getScryfallCardBySetAndNumber(
+  setCode: string,
+  collectorNumber: string,
+): Promise<ScryfallCard | null> {
+  const set = setCode.trim().toLowerCase();
+  const cn = collectorNumber.trim();
+  if (!/^[a-z0-9]+$/.test(set) || !cn) return null;
+
+  try {
+    return await scryfallFetch<ScryfallCard>(
+      `/cards/${encodeURIComponent(set)}/${encodeURIComponent(cn)}`,
+    );
+  } catch (error) {
+    if (error && typeof error === 'object' && 'status' in error && (error as { status: number }).status === 404) {
+      return null;
+    }
+    throw error;
+  }
+}
+
 /** Resolve up to 75 ids per request; chunks + polite delay between batches. */
 export async function getScryfallCardsByIds(ids: string[]): Promise<ScryfallCard[]> {
   const unique = [...new Set(ids.filter(Boolean))];

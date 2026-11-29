@@ -74,7 +74,7 @@ export function MovieResults({
         refreshControl={refreshControl}
         contentContainerStyle={[styles.grid, listPad]}
         columnWrapperStyle={styles.row}
-        ListFooterComponent={footer ? <View>{footer}</View> : null}
+        ListFooterComponent={footer ? <View>{footer}</View> : undefined}
         renderItem={({ item }) => (
           <MovieGridItem
             movie={item}
@@ -96,7 +96,7 @@ export function MovieResults({
       keyboardDismissMode="on-drag"
       refreshControl={refreshControl}
       contentContainerStyle={[styles.list, listPad]}
-      ListFooterComponent={footer ? <View>{footer}</View> : null}
+      ListFooterComponent={footer ? <View>{footer}</View> : undefined}
       renderItem={({ item }) => {
         const loan = lendingOn ? checkouts.get(item.id) : undefined;
         return (
