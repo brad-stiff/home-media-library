@@ -18,6 +18,16 @@ const MARK_PATHS = [
   'M26 42 A50 50 0 0 1 102 42',
 ] as const;
 
+/** Ink bounds of the letter paths (strokeWidth 6.5) inside the 128 icon tile. */
+const LETTER_VIEW = {
+  minX: 22,
+  minY: 36,
+  width: 84,
+  height: 68,
+} as const;
+
+const LETTER_VIEWBOX = `${LETTER_VIEW.minX} ${LETTER_VIEW.minY} ${LETTER_VIEW.width} ${LETTER_VIEW.height}`;
+
 /** Geometric double-story a mark for auth and brand surfaces (black tile). */
 export function AlcoveMark({ size = 56 }: SizeProps) {
   return (
@@ -34,8 +44,14 @@ export function AlcoveMark({ size = 56 }: SizeProps) {
 /** Letter-only a for inline wordmarks; inherits tint from the surrounding title. */
 export function AlcoveALetter({ color, size = 22 }: TintedProps & { color: ColorValue }) {
   const stroke = typeof color === 'string' ? color : '#FFFFFF';
+  const width = size * (LETTER_VIEW.width / LETTER_VIEW.height);
   return (
-    <Svg width={size} height={size} viewBox="0 0 128 128" accessibilityElementsHidden>
+    <Svg
+      width={width}
+      height={size}
+      viewBox={LETTER_VIEWBOX}
+      accessibilityElementsHidden
+    >
       {MARK_PATHS.map((d) => (
         <Path
           key={d}
@@ -59,7 +75,10 @@ export function AlcoveWordmark({ color, size = 22 }: TintedProps) {
 
   return (
     <View style={styles.wordmark} accessibilityRole="header" accessibilityLabel="Alcove">
-      <AlcoveALetter color={tint} size={size} />
+      {/* Slight optical kern: a and l are parallel stems that need to sit closer than their boxes. */}
+      <View style={{ marginRight: -size * 0.07 }}>
+        <AlcoveALetter color={tint} size={size} />
+      </View>
       <Text style={[styles.rest, { color: tint, fontSize: size * 0.82, lineHeight: size }]}>lcove</Text>
     </View>
   );
@@ -69,7 +88,6 @@ const styles = StyleSheet.create({
   wordmark: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 1,
   },
   rest: {
     fontWeight: '700',
