@@ -60,7 +60,20 @@ export function AlcoveWordmark({ color, size = 22 }: TintedProps) {
   return (
     <View style={styles.wordmark} accessibilityRole="header" accessibilityLabel="Alcove">
       <AlcoveALetter color={tint} size={size} />
-      <Text style={[styles.rest, { color: tint, fontSize: size * 0.82, lineHeight: size }]}>lcove</Text>
+      <Text
+        style={[
+          styles.rest,
+          {
+            color: tint,
+            fontSize: size * 0.82,
+            lineHeight: size,
+            // SVG viewBox pads the glyph; pull text into that empty right side.
+            marginLeft: -(size * 0.15),
+          },
+        ]}
+      >
+        lcove
+      </Text>
     </View>
   );
 }
@@ -69,10 +82,9 @@ const styles = StyleSheet.create({
   wordmark: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 1,
   },
   rest: {
-    fontWeight: '700',
+    fontWeight: '400',
     letterSpacing: -0.3,
   },
 });

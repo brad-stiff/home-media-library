@@ -35,13 +35,23 @@ npm start
 
 `npm run ios` opens the iOS Simulator. `npm test` runs the unit tests. `npm run typecheck` checks types.
 
-### MTG card scan (development build)
+### Xcode (Mac) for iOS Simulator or a physical iPhone
 
-Manual Scryfall search works in Expo Go. **Scan** needs on-device OCR (Apple Vision / Google ML Kit), which is not shipped in Expo Go. After `npm install`, create a native binary once:
+Expo SDK 58 needs **Xcode 26.4+**, which needs **macOS Tahoe 26.2+**. Install Xcode from the Mac App Store, open it once, and finish any license / extra-components prompts. Sign in under **Xcode → Settings → Accounts** with an Apple ID so device builds can be signed.
+
+For a physical iPhone: plug it in with a cable, tap **Trust**, and turn on **Settings → Privacy & Security → Developer Mode** (restart if prompted). Then:
 
 ```bash
-npx expo run:ios
-# or
+npx expo run:ios --device
+```
+
+Use `npx expo run:ios` (no `--device`) for the Simulator. First build is slow.
+
+### MTG card scan (development build)
+
+Manual Scryfall search works in Expo Go. **Scan** needs on-device OCR (Apple Vision / Google ML Kit), which is not shipped in Expo Go. After `npm install`, create a native binary once with the Xcode steps above (`npx expo run:ios` or `npx expo run:ios --device`), or:
+
+```bash
 npx expo run:android
 ```
 
