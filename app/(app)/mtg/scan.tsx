@@ -24,6 +24,7 @@ import {
   sessionQueueCount,
   subscribeMtgScanSession,
 } from '../../../lib/mtgScanSession';
+import { deleteTempFile } from '../../../lib/tempFile';
 import { radius, spacing, typeScale, useTheme } from '../../../lib/theme';
 
 const CAPTURE_INTERVAL_MS = 1200;
@@ -67,14 +68,16 @@ function MtgScanScreen() {
     if (busyRef.current || !cameraRef.current) return;
     busyRef.current = true;
     setStatus('reading');
+    let photoUri: string | undefined;
     try {
       const photo = await cameraRef.current.takePictureAsync({
         quality: 0.55,
         shutterSound: false,
       });
-      if (!photo?.uri) return;
+      photoUri = photo?.uri;
+      if (!photoUri) return;
 
-      const lines = await extractMtgCardText(photo.uri);
+      const lines = await extractMtgCardText(photoUri);
       if (lines.length === 0) return;
 
       const result = await resolveMtgScanFromOcr(lines);
@@ -109,6 +112,7 @@ function MtgScanScreen() {
         console.warn('MTG scan frame failed', message);
       }
     } finally {
+      if (photoUri) deleteTempFile(photoUri);
       busyRef.current = false;
       setStatus('idle');
     }
